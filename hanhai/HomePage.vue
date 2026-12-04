@@ -5,10 +5,10 @@
       :class="scrolled ? 'border-border bg-background text-foreground shadow-sm' : 'border-transparent bg-transparent text-white'"
       :style="scrolled ? undefined : headerOverHeroStyle"
     >
-      <div class="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-4 px-5">
-        <a href="/" class="flex min-w-0 items-center gap-2 font-semibold">
-          <img :src="brandLogoUrl" :alt="`${site.name} Logo`" class="size-9 shrink-0 rounded-md object-contain" />
-          <span class="truncate">{{ site.name }}</span>
+      <div class="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:min-h-20">
+        <a href="/" class="flex min-w-0 items-center gap-2.5 font-semibold sm:gap-3">
+          <img :src="brandLogoUrl" :alt="`${site.name} Logo`" class="size-10 shrink-0 rounded-md object-contain sm:size-12" />
+          <span class="truncate text-lg font-bold tracking-tight sm:text-xl">{{ site.name }}</span>
         </a>
         <div class="flex shrink-0 items-center gap-2">
           <PublicNav />
@@ -16,7 +16,7 @@
       </div>
     </header>
 
-    <section class="relative overflow-hidden pt-16">
+    <section class="relative overflow-hidden pt-16 sm:pt-20">
       <div
         aria-hidden="true"
         class="pointer-events-none absolute inset-0"
