@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "cffk",
+  "name": "hanhai",
   "compatibility_date": "2026-03-12",
   "keep_vars": true,
   "main": "vike:server-entry",
@@ -13,7 +13,7 @@
     {
       "binding": "DB",
       "database_name": "cffk_db",
-      "migrations_dir": "database/migrations",
+      "migrations_dir": "database/migrations","database_id": "1f2c0b94-a010-45f4-adc0-d09db2419326",
       // "database_id": "6ccaa772-9379-494a-8548-7a1bb74e30da" // 一键部署必须注释/
     }
   ],

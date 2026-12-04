@@ -7,4 +7,5 @@
 import { Toaster } from "vue-sonner";
 import "vue-sonner/style.css";
 import "./tailwind.css";
+import "@/hanhai/theme.css";
 </script>

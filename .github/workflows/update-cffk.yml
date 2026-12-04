@@ -1,16 +1,12 @@
 name: Update CFFK
-
 on:
   workflow_dispatch:
   workflow_call:
-
 permissions:
   contents: write
-
 concurrency:
   group: update-cffk
   cancel-in-progress: false
-
 jobs:
   update:
     runs-on: ubuntu-latest
@@ -19,33 +15,98 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-
       - name: Sync from upstream
         shell: bash
         run: |
           set -euo pipefail
 
-          # Keep instance-specific Cloudflare bindings and deployment settings.
-          if [ -f wrangler.jsonc ]; then
-            cp wrangler.jsonc "$RUNNER_TEMP/wrangler.current.jsonc"
-          fi
+          # ---- backup local customizations (before reset) ----
+          BK="${RUNNER_TEMP}/hanhai-bk"
+          rm -rf "${BK}"
+          mkdir -p "${BK}"
+          if [ -f wrangler.jsonc ]; then cp wrangler.jsonc ${RUNNER_TEMP}/wrangler.current.jsonc; fi
+          if [ -f .github/workflows/update-cffk.yml ]; then cp .github/workflows/update-cffk.yml ${RUNNER_TEMP}/update-cffk.current.yml; fi
+          set +e
+          if [ -d hanhai ]; then cp -a hanhai "${BK}/hanhai"; fi
+          set -e
+          echo "backup entries: $(ls -1 ${BK} | tr '\n' ' ')"
 
           git fetch https://github.com/34892002/cffk.git main
           git reset --hard FETCH_HEAD
-          upstream_sha="$(git rev-parse --short HEAD)"
+          upstream_sha=$(git rev-parse HEAD)
+          if [ -f ${RUNNER_TEMP}/wrangler.current.jsonc ]; then cp ${RUNNER_TEMP}/wrangler.current.jsonc wrangler.jsonc; fi
+          if [ -f ${RUNNER_TEMP}/update-cffk.current.yml ]; then cp ${RUNNER_TEMP}/update-cffk.current.yml .github/workflows/update-cffk.yml; fi
 
-          if [ -f "$RUNNER_TEMP/wrangler.current.jsonc" ]; then
-            cp "$RUNNER_TEMP/wrangler.current.jsonc" wrangler.jsonc
-          fi
+          # ---- restore local customizations (after reset) ----
+          set +e
 
-          git config user.name "CFFK Updater"
-          git config user.email "actions@github.com"
-
-          if git diff --quiet; then
-            echo "CFFK is already up to date."
+          # B1: restore the hanhai directory as a whole
+          if [ -d "${BK}/hanhai" ]; then
+            rm -rf hanhai
+            cp -a "${BK}/hanhai" hanhai
+            echo "B1 ok: hanhai restored"
           else
-            git add -A
-            git commit -m "Update CFFK to ${upstream_sha}"
+            echo "B1 skip: no hanhai backup"
           fi
 
-          git push --force-with-lease origin "HEAD:${GITHUB_REF_NAME}"
+          # B2: rebuild the homepage mount shell
+          if [ -f hanhai/HomePage.vue ] && [ -f "pages/index/+Page.vue" ]; then
+            if ! grep -q "hanhai/HomePage" "pages/index/+Page.vue"; then
+              printf '%s\n' \
+                '<template>' \
+                '  <HanhaiHome />' \
+                '</template>' \
+                '' \
+                '<script setup lang="ts">' \
+                'import HanhaiHome from "@/hanhai/HomePage.vue";' \
+                '</script>' > "pages/index/+Page.vue"
+              echo "B2 applied: home shell written"
+            else
+              echo "B2 ok: home shell already present"
+            fi
+            if ! grep -q "HanhaiHome" "pages/index/+Page.vue"; then
+              git show HEAD:pages/index/+Page.vue > "pages/index/+Page.vue"
+              echo "B2 WARN: shell check failed, reverted to upstream page"
+            fi
+          else
+            # self heal: shell exists but the component is gone -> restore upstream page
+            if [ -f "pages/index/+Page.vue" ] && grep -q "HanhaiHome" "pages/index/+Page.vue"; then
+              git show HEAD:pages/index/+Page.vue > "pages/index/+Page.vue"
+              echo "B2 WARN: hanhai/HomePage.vue missing, home reverted to upstream"
+            else
+              echo "B2 skip: condition not met"
+            fi
+          fi
+
+          # B3: ensure the global theme import in the root layout
+          if [ -f "pages/+Layout.vue" ]; then
+            if [ -f hanhai/theme.css ]; then
+              if ! grep -q "hanhai/theme.css" "pages/+Layout.vue"; then
+                sed -i "0,/<\/script>/s|</script>|import \"@/hanhai/theme.css\";\n</script>|" "pages/+Layout.vue"
+                echo "B3 applied: theme import injected"
+              else
+                echo "B3 ok: theme import already present"
+              fi
+              if ! grep -q "hanhai/theme.css" "pages/+Layout.vue"; then
+                echo "B3 WARN: import injection failed, layout left untouched"
+              fi
+            else
+              sed -i "/hanhai\/theme.css/d" "pages/+Layout.vue"
+              echo "B3 WARN: theme.css missing, dangling import removed"
+            fi
+          else
+            echo "B3 skip: no root layout"
+          fi
+
+          # B5: self check
+          echo "--- self check ---"
+          echo "hanhai entries: $(ls -1 hanhai 2>/dev/null | tr '\n' ' ')"
+          echo "home shell hit: $(grep -c HanhaiHome pages/index/+Page.vue 2>/dev/null)"
+          echo "theme import hit: $(grep -c hanhai/theme.css pages/+Layout.vue 2>/dev/null)"
+
+          set -e
+
+          git config user.name CFFK-Updater
+          git config user.email actions@github.com
+          if git diff --quiet; then echo CFFK-is-already-up-to-date; else git add -A; git commit -m Update-CFFK-to-${upstream_sha}; fi
+          git push --force-with-lease origin HEAD:${GITHUB_REF_NAME}
