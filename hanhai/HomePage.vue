@@ -44,7 +44,7 @@
             {{ messages.auth.login.tagline }}
           </span>
 
-          <h1 class="mt-5 max-w-xl text-balance text-3xl font-semibold leading-[1.14] tracking-tight text-white sm:text-4xl lg:text-[42px]">
+          <h1 class="mt-5 max-w-xl text-balance text-3xl font-semibold leading-[1.14] tracking-tight text-white md:text-[32px] lg:text-[36px] xl:text-[42px]">
             {{ localizedSubtitle || messages.storefront.fallbackSubtitle }}
           </h1>
 
@@ -376,10 +376,22 @@ function stockClass(product: Product) {
   }
 
   .hero-copy {
-    max-width: 460px;
+    max-width: 340px;
     margin-left: auto;
     align-items: flex-start;
     text-align: left;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-copy {
+    max-width: 400px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .hero-copy {
+    max-width: 460px;
   }
 }
 
