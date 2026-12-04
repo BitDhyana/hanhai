@@ -23,8 +23,8 @@
             {{ messages.auth.login.tagline }}
           </span>
 
-          <h1 class="mt-5 text-balance text-[28px] font-semibold leading-[1.16] tracking-tight text-[#0c3b5e] sm:text-4xl xl:text-[42px]">
-            {{ localizedSubtitle || messages.storefront.fallbackSubtitle }}
+          <h1 class="mt-5 text-[28px] font-semibold leading-[1.16] tracking-tight text-[#0c3b5e] sm:text-4xl xl:text-[42px]">
+            <span v-for="(line, index) in heroTitleLines" :key="index" class="block">{{ line }}</span>
           </h1>
 
           <div class="relative mt-8 w-full max-w-md">
@@ -220,6 +220,12 @@ const categoryScope = computed<Set<number> | null>(() => (selectedCategory.value
 const query = ref("");
 const localizedNotice = computed(() => (site.notice ? pickLocalizedText(site.notice, locale.value) : ""));
 const localizedSubtitle = computed(() => (site.subtitle ? pickLocalizedText(site.subtitle, locale.value) : ""));
+// 首屏标题：优先在「AI」后断行，避免把「生产力」这类词拆到两行
+const heroTitleLines = computed(() => {
+  const text = (localizedSubtitle.value || messages.value.storefront.fallbackSubtitle || "").trim();
+  const matched = text.match(/^(.*?AI)(.+)$/i);
+  return matched ? [matched[1], matched[2].trim()] : [text];
+});
 const shouldMarqueeNotice = computed(() => localizedNotice.value.length > 30);
 const noticePopupMode = site.noticePopupMode;
 const noticeCookieName = "storefront-notice-seen";
