@@ -178,7 +178,7 @@
 <script lang="ts" setup>
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { CheckIcon, ChevronDownIcon, InfoIcon, PackageOpenIcon, SearchIcon } from "@lucide/vue";
-import logoUrl from "@/assets/logo.svg?url";
+import markUrl from "@/hanhai/assets/mark.webp?url";
 import defaultProductImage from "@/assets/product_img.jpg?url";
 import { useData } from "vike-vue/useData";
 import { usePageContext } from "vike-vue/usePageContext";
@@ -277,7 +277,9 @@ onMounted(() => {
   }
   if (readCookieValue(document.cookie, noticeCookieName) !== noticeVersion(text)) noticePopupOpen.value = true;
 });
-const brandLogoUrl = computed(() => site.logo || logoUrl);
+// 后台上传的 logo 是「图形 + 店名」组合图，顶栏右侧已单独显示店名，直接使用会重复一次。
+// 这里改用从中抠出的透明纯图形标；后台上传的设置仍保留，供其他位置使用。
+const brandLogoUrl = computed(() => markUrl);
 function productName(product: Product) { return pickLocalizedText(product.name, locale.value); }
 function productSubtitle(product: Product) { return product.subtitle ? pickLocalizedOptionalText(product.subtitle, locale.value) : null; }
 function productCategoryName(product: Product) { return product.categoryName ? pickLocalizedOptionalText(product.categoryName, locale.value) : null; }
