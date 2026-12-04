@@ -27,46 +27,52 @@
         class="pointer-events-none absolute inset-0"
         style="background-image: radial-gradient(60% 70% at 18% 0%, rgba(90, 169, 230, 0.32) 0%, transparent 70%), radial-gradient(50% 60% at 88% 12%, rgba(30, 111, 210, 0.38) 0%, transparent 72%)"
       ></div>
+
+      <img :src="heroArtUrl" alt="" aria-hidden="true" class="hero-art" />
+      <div aria-hidden="true" class="hero-veil"></div>
+
       <div
         aria-hidden="true"
-        class="pointer-events-none absolute inset-0"
+        class="pointer-events-none absolute inset-0 z-[3]"
         style="background-image: linear-gradient(to right, rgba(255, 255, 255, 0.10) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.10) 1px, transparent 1px); background-size: 56px 56px; -webkit-mask-image: radial-gradient(75% 80% at 50% 0%, #000 0%, transparent 100%); mask-image: radial-gradient(75% 80% at 50% 0%, #000 0%, transparent 100%)"
       ></div>
 
-      <div class="relative mx-auto max-w-4xl px-5 pb-14 pt-14 text-center sm:pb-20 sm:pt-20">
-        <span class="mx-auto inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-medium text-white/80 backdrop-blur">
-          <span class="size-1.5 rounded-full bg-[#7cc4f5]"></span>
-          {{ messages.auth.login.tagline }}
-        </span>
+      <div class="hero-inner relative mx-auto w-full max-w-6xl px-5">
+        <div class="hero-copy">
+          <span class="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-medium text-white/80 backdrop-blur">
+            <span class="size-1.5 rounded-full bg-[#7cc4f5]"></span>
+            {{ messages.auth.login.tagline }}
+          </span>
 
-        <h1 class="mx-auto mt-6 max-w-3xl text-balance text-4xl font-semibold leading-[1.12] tracking-tight text-white sm:text-6xl">
-          {{ localizedSubtitle || messages.storefront.fallbackSubtitle }}
-        </h1>
+          <h1 class="mt-5 max-w-xl text-balance text-3xl font-semibold leading-[1.14] tracking-tight text-white sm:text-4xl lg:text-[42px]">
+            {{ localizedSubtitle || messages.storefront.fallbackSubtitle }}
+          </h1>
 
-        <div class="relative mx-auto mt-9 max-w-xl">
-          <SearchIcon class="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-white/55" />
-          <Input
-            v-model="query"
-            class="h-12 rounded-full border-white/25 bg-white/10 pl-12 pr-4 text-base text-white shadow-none backdrop-blur placeholder:text-white/55 focus-visible:border-white/50 focus-visible:ring-white/20"
-            :placeholder="messages.storefront.searchProducts"
-            :aria-label="messages.storefront.searchProducts"
-          />
+          <div class="relative mt-8 w-full max-w-md">
+            <SearchIcon class="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-white/55" />
+            <Input
+              v-model="query"
+              class="h-12 rounded-full border-white/25 bg-white/10 pl-12 pr-4 text-base text-white shadow-none backdrop-blur placeholder:text-white/55 focus-visible:border-white/50 focus-visible:ring-white/20"
+              :placeholder="messages.storefront.searchProducts"
+              :aria-label="messages.storefront.searchProducts"
+            />
+          </div>
+
+          <ul class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs text-white/70">
+            <li class="flex items-center gap-2">
+              <CheckIcon class="size-4 text-[#7cc4f5]" />
+              {{ messages.auth.login.createOrder }}
+            </li>
+            <li class="flex items-center gap-2">
+              <CheckIcon class="size-4 text-[#7cc4f5]" />
+              {{ messages.auth.login.securePayment }}
+            </li>
+            <li class="flex items-center gap-2">
+              <CheckIcon class="size-4 text-[#7cc4f5]" />
+              {{ messages.auth.login.delivery }}
+            </li>
+          </ul>
         </div>
-
-        <ul class="mt-9 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-xs text-white/70">
-          <li class="flex items-center gap-2">
-            <CheckIcon class="size-4 text-[#7cc4f5]" />
-            {{ messages.auth.login.createOrder }}
-          </li>
-          <li class="flex items-center gap-2">
-            <CheckIcon class="size-4 text-[#7cc4f5]" />
-            {{ messages.auth.login.securePayment }}
-          </li>
-          <li class="flex items-center gap-2">
-            <CheckIcon class="size-4 text-[#7cc4f5]" />
-            {{ messages.auth.login.delivery }}
-          </li>
-        </ul>
       </div>
     </section>
 
@@ -179,6 +185,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { CheckIcon, ChevronDownIcon, InfoIcon, PackageOpenIcon, SearchIcon } from "@lucide/vue";
 import markUrl from "@/hanhai/assets/mark.webp?url";
+import heroArtUrl from "@/hanhai/assets/wave-hero.webp?url";
 import defaultProductImage from "@/assets/product_img.jpg?url";
 import { useData } from "vike-vue/useData";
 import { usePageContext } from "vike-vue/usePageContext";
@@ -304,6 +311,78 @@ function stockClass(product: Product) {
 </script>
 
 <style scoped>
+/* Hero 插画：手机端铺在上半部，桌面端改为左图右文（文字落在图右侧的渐隐区） */
+.hero-art {
+  position: absolute;
+  z-index: 1;
+  top: 4rem;
+  left: -26%;
+  width: 168%;
+  max-width: none;
+  pointer-events: none;
+  opacity: 0.96;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 84%, transparent 100%);
+}
+
+.hero-veil {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 0 0;
+  height: 56%;
+  pointer-events: none;
+  background: linear-gradient(to top, rgba(7, 38, 60, 0.97) 0%, rgba(7, 38, 60, 0.86) 44%, rgba(7, 38, 60, 0) 100%);
+}
+
+.hero-inner {
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 660px;
+  padding-top: 4rem;
+  padding-bottom: 3rem;
+}
+
+.hero-copy {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  .hero-art {
+    top: 50%;
+    left: -7%;
+    width: 70%;
+    transform: translateY(-50%);
+    opacity: 1;
+    -webkit-mask-image: linear-gradient(to right, #000 46%, rgba(0, 0, 0, 0.35) 74%, transparent 92%);
+    mask-image: linear-gradient(to right, #000 46%, rgba(0, 0, 0, 0.35) 74%, transparent 92%);
+  }
+
+  .hero-veil {
+    inset: 0 0 0 50%;
+    height: auto;
+    background: linear-gradient(to right, rgba(8, 44, 70, 0) 0%, rgba(8, 44, 70, 0.74) 26%, rgba(8, 44, 70, 0.92) 54%);
+  }
+
+  .hero-inner {
+    min-height: 560px;
+    padding-top: 5rem;
+    padding-bottom: 5rem;
+  }
+
+  .hero-copy {
+    max-width: 460px;
+    margin-left: auto;
+    align-items: flex-start;
+    text-align: left;
+  }
+}
+
 @keyframes notice-marquee {
   from {
     transform: translateX(0);
