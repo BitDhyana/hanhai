@@ -23,7 +23,7 @@
             {{ messages.auth.login.tagline }}
           </span>
 
-          <h1 class="mt-5 text-[28px] font-semibold leading-[1.16] tracking-tight text-[#0c3b5e] sm:text-4xl xl:text-[42px]">
+          <h1 class="mt-5 text-balance text-[28px] font-semibold leading-[1.16] tracking-tight text-[#0c3b5e] sm:text-4xl xl:text-[42px]">
             {{ localizedSubtitle || messages.storefront.fallbackSubtitle }}
           </h1>
 
