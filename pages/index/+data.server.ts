@@ -1,9 +1,2 @@
-import { env } from "cloudflare:workers";
-import { getPublicCatalog } from "@/server/catalog/public";
-import { withServerDataErrorHandling } from "@/server/error-handling";
-
-export type Data = Awaited<ReturnType<typeof data>>;
-
-export async function data() {
-  return withServerDataErrorHandling("page data: index", {}, () => getPublicCatalog(env.DB));
-}
+export { data } from "@/hanhai/home-data.server";
+export type { HomeData as Data } from "@/hanhai/home-data.server";

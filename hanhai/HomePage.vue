@@ -189,7 +189,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
-import type { Data } from "@/pages/index/+data.server";
+import type { HomeData } from "@/hanhai/home-data.server";
 import CurrencyHint from "@/components/storefront/CurrencyHint.vue";
 import { useStorefrontPreferences } from "@/lib/storefront-preferences";
 import { pickLocalizedOptionalText, pickLocalizedText, type LocalizedNullableText } from "@/lib/i18n/localized-text";
@@ -198,8 +198,8 @@ import { noticeVersion } from "@/lib/notice-version";
 import { hasShownNoticePopupThisLoad, markNoticePopupShownThisLoad } from "@/lib/notice-popup-session";
 import { categoryScopeIds } from "@/lib/category-hierarchy";
 
-type Product = Data["products"][number];
-type Category = Data["categories"][number];
+type Product = HomeData["products"][number];
+type Category = HomeData["categories"][number];
 type Site = {
   name: string;
   subtitle: LocalizedNullableText;
@@ -210,7 +210,11 @@ type Site = {
   footerText: LocalizedNullableText;
 };
 
-const data = useData<Data>();
+const pageData = useData<Partial<HomeData>>();
+const data = {
+  products: Array.isArray(pageData?.products) ? pageData.products : [],
+  categories: Array.isArray(pageData?.categories) ? pageData.categories : [],
+} as unknown as HomeData;
 const pageContext = usePageContext() as unknown as { site: Site };
 const site = pageContext.site;
 const { messages, t, locale } = useStorefrontPreferences();

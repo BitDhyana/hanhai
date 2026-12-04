@@ -39,6 +39,8 @@ jobs:
 
           # ---- restore local customizations (after reset) ----
           set +e
+          UP_PAGE="${RUNNER_TEMP}/page.upstream.vue"
+          UP_DATA="${RUNNER_TEMP}/data.upstream.ts"
 
           # B1: restore the hanhai directory as a whole
           if [ -d "${BK}/hanhai" ]; then
@@ -65,13 +67,12 @@ jobs:
               echo "B2 ok: home shell already present"
             fi
             if ! grep -q "HanhaiHome" "pages/index/+Page.vue"; then
-              git show HEAD:pages/index/+Page.vue > "pages/index/+Page.vue"
+              if git show HEAD:pages/index/+Page.vue > "$UP_PAGE" 2>/dev/null; then cp "$UP_PAGE" "pages/index/+Page.vue"; fi
               echo "B2 WARN: shell check failed, reverted to upstream page"
             fi
           else
-            # self heal: shell exists but the component is gone -> restore upstream page
             if [ -f "pages/index/+Page.vue" ] && grep -q "HanhaiHome" "pages/index/+Page.vue"; then
-              git show HEAD:pages/index/+Page.vue > "pages/index/+Page.vue"
+              if git show HEAD:pages/index/+Page.vue > "$UP_PAGE" 2>/dev/null; then cp "$UP_PAGE" "pages/index/+Page.vue"; fi
               echo "B2 WARN: hanhai/HomePage.vue missing, home reverted to upstream"
             else
               echo "B2 skip: condition not met"
@@ -98,11 +99,35 @@ jobs:
             echo "B3 skip: no root layout"
           fi
 
+          # B4: pin the homepage data contract
+          if [ -f hanhai/home-data.server.ts ] && [ -f "pages/index/+data.server.ts" ]; then
+            if ! grep -q "hanhai/home-data.server" "pages/index/+data.server.ts"; then
+              printf '%s\n' \
+                'export { data } from "@/hanhai/home-data.server";' \
+                'export type { HomeData as Data } from "@/hanhai/home-data.server";' > "pages/index/+data.server.ts"
+              echo "B4 applied: data shim written"
+            else
+              echo "B4 ok: data shim already present"
+            fi
+            if ! grep -q "hanhai/home-data.server" "pages/index/+data.server.ts"; then
+              if git show HEAD:pages/index/+data.server.ts > "$UP_DATA" 2>/dev/null; then cp "$UP_DATA" "pages/index/+data.server.ts"; fi
+              echo "B4 WARN: data shim failed, reverted to upstream"
+            fi
+          else
+            if [ -f "pages/index/+data.server.ts" ] && grep -q "hanhai/home-data.server" "pages/index/+data.server.ts"; then
+              if git show HEAD:pages/index/+data.server.ts > "$UP_DATA" 2>/dev/null; then cp "$UP_DATA" "pages/index/+data.server.ts"; fi
+              echo "B4 WARN: home-data.server.ts missing, data file reverted to upstream"
+            else
+              echo "B4 skip: condition not met"
+            fi
+          fi
+
           # B5: self check
           echo "--- self check ---"
           echo "hanhai entries: $(ls -1 hanhai 2>/dev/null | tr '\n' ' ')"
           echo "home shell hit: $(grep -c HanhaiHome pages/index/+Page.vue 2>/dev/null)"
           echo "theme import hit: $(grep -c hanhai/theme.css pages/+Layout.vue 2>/dev/null)"
+          echo "data shim hit: $(grep -c hanhai/home-data.server pages/index/+data.server.ts 2>/dev/null)"
 
           set -e
 
