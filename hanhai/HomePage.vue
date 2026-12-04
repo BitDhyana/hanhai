@@ -1,9 +1,8 @@
 <template>
   <main class="flex min-h-screen flex-col bg-muted/30">
     <header
-      class="fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300"
-      :class="scrolled ? 'border-border bg-background text-foreground shadow-sm' : 'border-transparent bg-transparent text-white'"
-      :style="scrolled ? undefined : headerOverHeroStyle"
+      class="fixed inset-x-0 top-0 z-50 border-b backdrop-blur transition-colors duration-300"
+      :class="scrolled ? 'border-border bg-background/95 shadow-sm' : 'border-transparent bg-background/80'"
     >
       <div class="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:min-h-20">
         <a href="/" class="flex min-w-0 items-center gap-2.5 font-semibold sm:gap-3">
@@ -16,63 +15,47 @@
       </div>
     </header>
 
-    <section class="relative overflow-hidden pt-16 sm:pt-20">
-      <div
-        aria-hidden="true"
-        class="pointer-events-none absolute inset-0"
-        style="background-image: linear-gradient(135deg, #082c46 0%, #0c3b5e 36%, #14507f 68%, #1e6fd2 100%)"
-      ></div>
-      <div
-        aria-hidden="true"
-        class="pointer-events-none absolute inset-0"
-        style="background-image: radial-gradient(60% 70% at 18% 0%, rgba(90, 169, 230, 0.32) 0%, transparent 70%), radial-gradient(50% 60% at 88% 12%, rgba(30, 111, 210, 0.38) 0%, transparent 72%)"
-      ></div>
-
-      <img :src="heroArtUrl" alt="" aria-hidden="true" class="hero-art" />
-      <div aria-hidden="true" class="hero-veil"></div>
-
-      <div
-        aria-hidden="true"
-        class="pointer-events-none absolute inset-0 z-[3]"
-        style="background-image: linear-gradient(to right, rgba(255, 255, 255, 0.10) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.10) 1px, transparent 1px); background-size: 56px 56px; -webkit-mask-image: radial-gradient(75% 80% at 50% 0%, #000 0%, transparent 100%); mask-image: radial-gradient(75% 80% at 50% 0%, #000 0%, transparent 100%)"
-      ></div>
-
-      <div class="hero-inner relative mx-auto w-full max-w-6xl px-5">
+    <section class="hero-shell">
+      <div class="hero-inner">
         <div class="hero-copy">
-          <span class="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-medium text-white/80 backdrop-blur">
-            <span class="size-1.5 rounded-full bg-[#7cc4f5]"></span>
+          <span class="inline-flex items-center gap-2 rounded-full border border-[#cfe0f2] bg-[#f2f8ff] px-3 py-1 text-xs font-medium text-[#1e5a8a]">
+            <span class="size-1.5 rounded-full bg-[#1e6fd2]"></span>
             {{ messages.auth.login.tagline }}
           </span>
 
-          <h1 class="mt-5 max-w-xl text-balance text-3xl font-semibold leading-[1.14] tracking-tight text-white md:text-[32px] lg:text-[36px] xl:text-[42px]">
+          <h1 class="mt-5 text-[28px] font-semibold leading-[1.16] tracking-tight text-[#0c3b5e] sm:text-4xl xl:text-[42px]">
             {{ localizedSubtitle || messages.storefront.fallbackSubtitle }}
           </h1>
 
           <div class="relative mt-8 w-full max-w-md">
-            <SearchIcon class="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-white/55" />
+            <SearchIcon class="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-[#7d9ab5]" />
             <Input
               v-model="query"
-              class="h-12 rounded-full border-white/25 bg-white/10 pl-12 pr-4 text-base text-white shadow-none backdrop-blur placeholder:text-white/55 focus-visible:border-white/50 focus-visible:ring-white/20"
+              class="h-12 rounded-full border-[#d3e2f1] bg-[#f8fbff] pl-12 pr-4 text-base text-[#0c3b5e] shadow-none placeholder:text-[#8ba6bf] focus-visible:border-[#1e6fd2]/50 focus-visible:ring-[#1e6fd2]/15"
               :placeholder="messages.storefront.searchProducts"
               :aria-label="messages.storefront.searchProducts"
             />
           </div>
 
-          <ul class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs text-white/70">
+          <ul class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs text-[#4a6784]">
             <li class="flex items-center gap-2">
-              <CheckIcon class="size-4 text-[#7cc4f5]" />
+              <CheckIcon class="size-4 text-[#1e6fd2]" />
               {{ messages.auth.login.createOrder }}
             </li>
             <li class="flex items-center gap-2">
-              <CheckIcon class="size-4 text-[#7cc4f5]" />
+              <CheckIcon class="size-4 text-[#1e6fd2]" />
               {{ messages.auth.login.securePayment }}
             </li>
             <li class="flex items-center gap-2">
-              <CheckIcon class="size-4 text-[#7cc4f5]" />
+              <CheckIcon class="size-4 text-[#1e6fd2]" />
               {{ messages.auth.login.delivery }}
             </li>
           </ul>
         </div>
+      </div>
+
+      <div class="hero-art">
+        <img :src="heroArtUrl" alt="" aria-hidden="true" />
       </div>
     </section>
 
@@ -185,7 +168,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { CheckIcon, ChevronDownIcon, InfoIcon, PackageOpenIcon, SearchIcon } from "@lucide/vue";
 import markUrl from "@/hanhai/assets/mark.webp?url";
-import heroArtUrl from "@/hanhai/assets/wave-hero.webp?url";
+import heroArtUrl from "@/hanhai/assets/hero-wave.webp?url";
 import defaultProductImage from "@/assets/product_img.jpg?url";
 import { useData } from "vike-vue/useData";
 import { usePageContext } from "vike-vue/usePageContext";
@@ -243,15 +226,6 @@ const noticeCookieName = "storefront-notice-seen";
 const noticePopupOpen = ref(false);
 const noticeDetailOpen = ref(false);
 const scrolled = ref(false);
-const headerOverHeroStyle = {
-  "--foreground": "#ffffff",
-  "--muted-foreground": "rgba(255, 255, 255, 0.72)",
-  "--muted": "rgba(255, 255, 255, 0.18)",
-  "--primary": "#ffffff",
-  "--primary-foreground": "#0c3b5e",
-  "--accent": "rgba(255, 255, 255, 0.14)",
-  "--accent-foreground": "#ffffff",
-};
 function onScroll() {
   scrolled.value = window.scrollY > 8;
 }
@@ -311,37 +285,21 @@ function stockClass(product: Product) {
 </script>
 
 <style scoped>
-/* Hero 插画：手机端铺在上半部，桌面端改为左图右文（文字落在图右侧的渐隐区） */
-.hero-art {
-  position: absolute;
-  z-index: 1;
-  top: 4rem;
-  left: -26%;
-  width: 168%;
-  max-width: none;
-  pointer-events: none;
-  opacity: 0.96;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 84%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 84%, transparent 100%);
-}
-
-.hero-veil {
-  position: absolute;
-  z-index: 2;
-  inset: auto 0 0 0;
-  height: 56%;
-  pointer-events: none;
-  background: linear-gradient(to top, rgba(7, 38, 60, 0.97) 0%, rgba(7, 38, 60, 0.86) 44%, rgba(7, 38, 60, 0) 100%);
+/* Hero：白底原图直出，不做抠图。手机端文字在上、插图铺满下方；桌面端左文右图。 */
+.hero-shell {
+  position: relative;
+  overflow: hidden;
+  background: #ffffff;
+  padding-top: 4rem;
 }
 
 .hero-inner {
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  min-height: 660px;
-  padding-top: 4rem;
-  padding-bottom: 3rem;
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 1152px;
+  margin: 0 auto;
+  padding: 28px 22px 6px;
 }
 
 .hero-copy {
@@ -352,42 +310,58 @@ function stockClass(product: Product) {
   text-align: center;
 }
 
-@media (min-width: 768px) {
-  .hero-art {
-    top: 50%;
-    left: -7%;
-    width: 70%;
-    transform: translateY(-50%);
-    opacity: 1;
-    -webkit-mask-image: linear-gradient(to right, #000 46%, rgba(0, 0, 0, 0.35) 74%, transparent 92%);
-    mask-image: linear-gradient(to right, #000 46%, rgba(0, 0, 0, 0.35) 74%, transparent 92%);
-  }
+.hero-art {
+  display: flex;
+  justify-content: center;
+}
 
-  .hero-veil {
-    inset: 0 0 0 50%;
-    height: auto;
-    background: linear-gradient(to right, rgba(8, 44, 70, 0) 0%, rgba(8, 44, 70, 0.74) 26%, rgba(8, 44, 70, 0.92) 54%);
-  }
+.hero-art img {
+  display: block;
+  width: 100%;
+  max-width: 1168px;
+  height: auto;
+}
 
-  .hero-inner {
-    min-height: 560px;
+@media (min-width: 640px) {
+  .hero-shell {
     padding-top: 5rem;
-    padding-bottom: 5rem;
-  }
-
-  .hero-copy {
-    max-width: 340px;
-    margin-left: auto;
-    align-items: flex-start;
-    text-align: left;
   }
 }
 
 @media (min-width: 1024px) {
+  .hero-shell {
+    display: flex;
+    min-height: 520px;
+    align-items: center;
+    padding-top: 5rem;
+    padding-bottom: 2.5rem;
+  }
+
+  .hero-inner {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
   .hero-copy {
-    max-width: 400px;
+    max-width: 420px;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .hero-art {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    width: min(48vw, 980px);
+    transform: translateY(-50%);
+  }
+
+  .hero-art img {
+    width: 100%;
+    max-width: none;
   }
 }
+
 
 @media (min-width: 1280px) {
   .hero-copy {
